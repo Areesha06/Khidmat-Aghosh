@@ -21,6 +21,8 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminSetupPage from "./pages/AdminSetupPage";
 import ChildEnrollmentPage from "./pages/ChildEnrollmentPage";
 import NotFound from "./pages/NotFound";
+import VolunteerPage from "./pages/VolunteerPage";
+import VolunteerAdmin from "./pages/VolunteerAdmin";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +35,15 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/volunteer" element={<VolunteerPage />} />
+            <Route
+              path="/admin/volunteers"
+              element={
+                <ProtectedRoute>
+                  <VolunteerAdmin />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/recovery-otp" element={<RecoveryOtpPage />} />
