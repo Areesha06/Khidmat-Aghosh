@@ -1,3 +1,4 @@
+import VolunteerPreview from "./pages/VolunteerPreview";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,6 +37,12 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/volunteer" element={<VolunteerPage />} />
+            {import.meta.env.DEV && (
+              <Route
+                path="/volunteer-preview"
+                element={<VolunteerPreview />}
+              />
+            )}
             <Route
               path="/admin/volunteers"
               element={

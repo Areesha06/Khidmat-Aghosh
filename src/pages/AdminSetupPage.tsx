@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Building2, Handshake, Pencil, Trash2, UserRound, UsersRound, X } from "lucide-react";
+import VolunteersPanel from "@/components/admin/VolunteersPanel";
 import ChildEnrollmentPanel from "@/components/admin/ChildEnrollmentPanel";
 import ChildrenListPanel from "@/components/admin/ChildrenListPanel";
 import EducationListPanel from "@/components/admin/EducationListPanel";
@@ -25,7 +26,9 @@ import {
   updateSchool,
 } from "@/lib/adminData";
 
-const AdminSetupPage = () => {
+const AdminSetupPage = ({ initialVolunteers = false, preview = false }: { initialVolunteers?: boolean; preview?: boolean }) => {
+  const demo = import.meta.env.DEV && preview;
+  const [tab, setTab] = useState(initialVolunteers || demo ? "volunteers" : "school");
   const { toast } = useToast();
   const [counts, setCounts] = useState({ schools: 0, mothers: 0, guardians: 0, donors: 0, children: 0 });
   const [schools, setSchools] = useState<{ id: number; name: string }[]>([]);
@@ -45,7 +48,7 @@ const AdminSetupPage = () => {
   const [editingSchoolName, setEditingSchoolName] = useState("");
   const [reassignmentTargetBySchool, setReassignmentTargetBySchool] = useState<Record<number, string>>({});
 
-  const refreshCounts = async () => {
+  const refreshCounts = useCallback(async () => {
     setIsLoadingCounts(true);
     try {
       const lookups = await fetchAdminLookups();
@@ -63,7 +66,7 @@ const AdminSetupPage = () => {
     } finally {
       setIsLoadingCounts(false);
     }
-  };
+  }, [toast]);
 
   const beginSchoolEdit = (id: number, name: string) => {
     setEditingSchoolId(id);
@@ -132,8 +135,12 @@ const AdminSetupPage = () => {
   };
 
   useEffect(() => {
+    if (demo) {
+      setIsLoadingCounts(false);
+      return;
+    }
     refreshCounts();
-  }, []);
+  }, [demo, refreshCounts]);
 
   const submitSchool = async (event: FormEvent) => {
     event.preventDefault();
@@ -207,9 +214,9 @@ const AdminSetupPage = () => {
 
   return (
     <div className="min-h-screen admin-bg">
-      <Navigation />
+      <div className="print:hidden"><Navigation /></div>
 
-      <section className="relative h-[52vh] text-background flex items-end overflow-hidden">
+      <section className="print:hidden relative h-[52vh] text-background flex items-end overflow-hidden">
         <div className="absolute inset-0 bg-foreground" />
         <div className="absolute inset-0 admin-grid-pattern opacity-20" />
         <div className="section-padding pb-16 w-full relative z-10">
@@ -228,7 +235,7 @@ const AdminSetupPage = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="text-4xl md:text-5xl lg:text-6xl font-display"
             >
-              Build Core Records
+              {tab === "volunteers" ? "Volunteer Management" : "Build Core Records"}
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -236,15 +243,15 @@ const AdminSetupPage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="mt-4 max-w-2xl text-background/75"
             >
-              Configure foundational entities before enrollment to keep your dataset clean and relationships reliable.
+              {tab === "volunteers" ? "Review applications, assign supervisors and record service hours." : "Configure foundational entities before enrollment to keep your dataset clean and relationships reliable."}
             </motion.p>
           </div>
         </div>
       </section>
 
-      <section className="section-padding">
+      <section className="section-padding print:!p-0">
         <div className="container-narrow space-y-10">
-          <div className="grid sm:grid-cols-3 lg:grid-cols-3 gap-4">
+          <div className="print:hidden grid sm:grid-cols-3 lg:grid-cols-3 gap-4">
             {[
               { label: "Children", value: counts.children, icon: UsersRound },
               { label: "Donors", value: counts.donors, icon: Handshake },
@@ -258,22 +265,26 @@ const AdminSetupPage = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-3xl font-display">{isLoadingCounts ? "..." : item.value}</p>
+                  <p className="text-3xl font-display">{demo ? "—" : isLoadingCounts ? "..." : item.value}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <Tabs defaultValue="school" className="space-y-6">
-            <TabsList className="w-full justify-start overflow-x-auto rounded-xl border border-border/70 bg-card/80 p-1">
-              <TabsTrigger value="school">School</TabsTrigger>
-              <TabsTrigger value="mother">Mother</TabsTrigger>
-              <TabsTrigger value="guardian">Guardian</TabsTrigger>
-              <TabsTrigger value="donor">Donor</TabsTrigger>
-              <TabsTrigger value="enrollment">Child Enrollment</TabsTrigger>
-              <TabsTrigger value="children">Children</TabsTrigger>
-              <TabsTrigger value="education">Education</TabsTrigger>
+          <Tabs value={tab} onValueChange={setTab} className="space-y-6">
+            <TabsList className="print:hidden w-full h-auto flex-wrap justify-start rounded-xl border border-border/70 bg-card/80 p-1">
+              <TabsTrigger disabled={demo} value="school">School</TabsTrigger>
+              <TabsTrigger disabled={demo} value="mother">Mother</TabsTrigger>
+              <TabsTrigger disabled={demo} value="guardian">Guardian</TabsTrigger>
+              <TabsTrigger disabled={demo} value="donor">Donor</TabsTrigger>
+              <TabsTrigger disabled={demo} value="enrollment">Child Enrollment</TabsTrigger>
+              <TabsTrigger disabled={demo} value="children">Children</TabsTrigger>
+              <TabsTrigger disabled={demo} value="education">Education</TabsTrigger>
+              <TabsTrigger value="volunteers">Volunteers</TabsTrigger>
             </TabsList>
+            <TabsContent value="volunteers">
+              <VolunteersPanel demo={demo} />
+            </TabsContent>
 
             <TabsContent value="school">
               <Card className="admin-section">
@@ -442,7 +453,7 @@ const AdminSetupPage = () => {
         </div>
       </section>
 
-      <Footer />
+      <div className="print:hidden"><Footer /></div>
     </div>
   );
 };
