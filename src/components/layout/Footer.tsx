@@ -12,7 +12,7 @@ const footerLinks = {
   support: [
     { label: "Donate", path: "/donations" },
     { label: "Sponsor a Child", path: "/donations" },
-    { label: "Volunteer", path: "/staff" },
+    { label: "Volunteer", path: "/volunteer" },
     { label: "Partner With Us", path: "/donations" },
   ],
 };

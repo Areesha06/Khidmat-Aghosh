@@ -8,6 +8,7 @@ const navItems = [
   { label: "Children", path: "/orphans" },
   { label: "Team", path: "/staff" },
   { label: "Support", path: "/donations" },
+  { label: "Volunteer", path: "/volunteer" },
   { label: "Events", path: "/events" },
   { label: "Gallery", path: "/gallery" },
   { label: "Admin", path: "/admin-setup" },

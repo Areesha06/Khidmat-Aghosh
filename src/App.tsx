@@ -1,3 +1,4 @@
+import VolunteerPreview from "./pages/VolunteerPreview";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +22,8 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminSetupPage from "./pages/AdminSetupPage";
 import ChildEnrollmentPage from "./pages/ChildEnrollmentPage";
 import NotFound from "./pages/NotFound";
+import VolunteerPage from "./pages/VolunteerPage";
+import VolunteerAdmin from "./pages/VolunteerAdmin";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +36,21 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/volunteer" element={<VolunteerPage />} />
+            {import.meta.env.DEV && (
+              <Route
+                path="/volunteer-preview"
+                element={<VolunteerPreview />}
+              />
+            )}
+            <Route
+              path="/admin/volunteers"
+              element={
+                <ProtectedRoute>
+                  <VolunteerAdmin />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/recovery-otp" element={<RecoveryOtpPage />} />
